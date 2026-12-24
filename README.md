@@ -1,104 +1,235 @@
-python-expense-tracker.
-A Python script that records expenses with date, category and amount, checks the input, totals spending by category and saves everything to a CSV file.
 
-import csv
-import os
-from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+# 💰 Python Expense Tracker
 
-FILE_NAME = "expenses.csv"
-FIELDS = ["date", "category", "amount"]
+## 📌 Project Overview
 
+The Python Expense Tracker is a simple command-line application developed using Python. It helps users record, organize, and manage their daily expenses.
 
-def check_date(text):
-    """Return the date as YYYY-MM-DD, or raise ValueError."""
-    try:
-        day = datetime.strptime(text.strip(), "%Y-%m-%d").date()
-    except ValueError:
-        raise ValueError("Use a real date in YYYY-MM-DD form.")
-    if day > date.today():
-        raise ValueError("The date cannot be in the future.")
-    return day.isoformat()
+The application allows users to enter expenses with a date, category, and amount. It stores expense records using Python dictionaries, calculates category-wise spending totals, validates user inputs, and exports all recorded expenses into a CSV file.
 
+The generated CSV file can be opened using Microsoft Excel, Google Sheets, or any other spreadsheet application.
 
-def check_amount(text):
-    """Return the amount with 2 decimal places, or raise ValueError."""
-    try:
-        amount = Decimal(text.strip())
-    except InvalidOperation:
-        raise ValueError("The amount must be a number, such as 250 or 99.50.")
-    if not amount.is_finite() or amount <= 0:
-        raise ValueError("The amount must be greater than zero.")
-    if amount.as_tuple().exponent < -2:
-        raise ValueError("Use at most 2 decimal places.")
-    return f"{amount:.2f}"
+This project demonstrates the practical implementation of Python programming concepts, including dictionaries, lists, functions, loops, conditional statements, exception handling, date validation, and file handling.
 
+---
 
-def check_category(text):
-    """Return a tidy category name, so 'food' and ' FOOD ' match."""
-    category = text.strip().title()
-    if not category:
-        raise ValueError("The category cannot be empty.")
-    return category
+## 🎯 Project Objectives
 
+- Develop a simple expense management application.
+- Record expenses with date, category, and amount.
+- Store expense information using dictionaries.
+- Calculate total spending for each category.
+- Validate dates and expense amounts before saving.
+- Generate a CSV file to store expense records.
+- Practice Python data structures and file handling.
 
-def load_expenses():
-    """Read saved rows from the CSV file as a list of dictionaries."""
-    if not os.path.exists(FILE_NAME):
-        return []
-    with open(FILE_NAME, newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+---
 
+## ✨ Features
 
-def save_expenses(expenses):
-    """Write every row to the CSV file."""
-    with open(FILE_NAME, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows(expenses)
+### 1. Add Expenses
+Users can enter:
+- Expense date (YYYY-MM-DD)
+- Expense category
+- Expense amount
 
+Each expense is stored as a dictionary containing the three fields.
 
-def totals_by_category(expenses):
-    """Return a dictionary of category -> total amount."""
-    totals = {}
-    for row in expenses:
-        category = row["category"]
-        totals[category] = totals.get(category, 0) + Decimal(row["amount"])
-    return totals
+### 2. Input Validation
+The application checks user inputs before recording expenses.
 
+- Accepts only valid dates.
+- Rejects invalid date formats.
+- Rejects zero and negative amounts.
+- Rejects non-numeric amounts.
+- Prevents empty category names.
 
-def ask(prompt, check):
-    """Keep asking until the input passes the check."""
-    while True:
-        try:
-            return check(input(prompt))
-        except ValueError as error:
-            print(error)
+### 3. Category-wise Expense Summary
+The application calculates the total amount spent in each category.
 
+Example categories:
+- Food
+- Travel
+- Shopping
+- Education
+- Entertainment
 
-def main():
-    expenses = load_expenses()
-    while True:
-        choice = input("\n1) Add expense  2) Show totals  3) Quit: ").strip()
-        if choice == "1":
-            expense = {
-                "date": ask("Date (YYYY-MM-DD): ", check_date),
-                "category": ask("Category: ", check_category),
-                "amount": ask("Amount: ", check_amount),
-            }
-            expenses.append(expense)
-            save_expenses(expenses)
-            print(f"Saved to {FILE_NAME}.")
-        elif choice == "2":
-            if not expenses:
-                print("No expenses yet.")
-            for category, total in sorted(totals_by_category(expenses).items()):
-                print(f"{category}: {total:.2f}")
-        elif choice == "3":
-            break
-        else:
-            print("Enter 1, 2 or 3.")
+### 4. CSV File Generation
+All recorded expenses can be exported into a CSV file named `expenses.csv`.
 
+The CSV file contains:
+- Date
+- Category
+- Amount
 
-if __name__ == "__main__":
-    main()
+The generated file can be opened in spreadsheet applications for further analysis.
+
+### 5. Menu-driven Interface
+The application provides four options:
+
+1. Add Expense
+2. View Category Totals
+3. Save Expenses to CSV
+4. Exit
+
+---
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| CSV Module | Writing expense records into CSV files |
+| Datetime Module | Validating expense dates |
+| Decimal Module | Validating and calculating monetary amounts |
+| Dictionaries | Storing individual expense records |
+| Lists | Managing multiple expense records |
+
+---
+
+## 📂 Project Structure
+
+```text
+Python-Expense-Tracker/
+│
+├── expense_tracker.py
+│
+├── expenses.csv
+│
+└── README.md
+```
+
+---
+
+## ⚙️ Requirements
+
+- Python 3.x
+- Visual Studio Code (recommended)
+- Basic knowledge of Python
+- No external Python libraries required.
+
+---
+
+## 🚀 How to Run the Project
+
+### Step 1: Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+### Step 2: Open the Project Folder
+
+```bash
+cd Python-Expense-Tracker
+```
+
+### Step 3: Run the Python Program
+
+```bash
+python expense_tracker.py
+```
+
+### Step 4: Select an Option
+
+Follow the instructions displayed in the terminal to add expenses, view totals, or export records.
+
+---
+
+## 💻 Sample Program Output
+
+```text
+===== EXPENSE TRACKER =====
+
+1. Add Expense
+2. View Category Totals
+3. Save Expenses to CSV
+4. Exit
+
+Enter your choice: 1
+
+Enter date (YYYY-MM-DD): 2026-12-24
+Enter category: Food
+Enter amount: 150
+
+Expense added successfully!
+```
+
+### Category-wise Summary
+
+```text
+--- Category-wise Spending ---
+
+Food: Rs. 350
+Travel: Rs. 100
+Shopping: Rs. 500
+```
+
+### CSV Output
+
+The generated `expenses.csv` file will contain:
+
+| date | category | amount |
+|---|---|---:|
+| 2026-12-24 | Food | 150 |
+| 2026-12-24 | Travel | 100 |
+| 2026-12-24 | Food | 200 |
+| 2026-12-24 | Shopping | 500 |
+
+---
+
+## 🧠 Python Concepts Implemented
+
+This project demonstrates the following Python concepts:
+
+- Variables and data types
+- Lists and dictionaries
+- User-defined functions
+- Conditional statements
+- While loops and for loops
+- Exception handling
+- Date validation
+- Data validation
+- Dictionary-based CSV writing
+- File handling using the CSV module
+- Decimal arithmetic
+
+---
+
+## 📈 Expected Outcome
+
+The final application successfully records daily expenses, validates the entered information, calculates category-wise spending totals, and generates a CSV file containing the expense records.
+
+This provides a simple and organized way to manage expense information using Python.
+
+---
+
+## 🔮 Future Enhancements
+
+The application can be improved further by adding:
+
+- Monthly expense reports.
+- Total overall spending calculation.
+- Search and filter options.
+- Expense editing and deletion.
+- Automatic loading of previously saved expenses.
+- Graphical user interface.
+- Data visualization using charts.
+
+---
+### Project Information
+- Project Name: Python Expense Tracker
+- Task: Task 02
+- Level: Level 2 – Python Programming
+- Project Type: Individual Programming Task
+
+---
+
+## 📜 Conclusion
+
+The Python Expense Tracker project provides practical experience in developing a menu-driven Python application.
+
+By implementing dictionaries, data validation, category-wise calculations, and CSV file handling, this project demonstrates the use of fundamental Python programming concepts in solving a real-world problem.
+
+The project is designed to be simple, understandable, and easy to extend with additional features.
+
